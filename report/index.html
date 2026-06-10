@@ -1,0 +1,390 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Baobab CIV — Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-deep:   #1a3a2a;
+    --green-mid:    #2d6a4f;
+    --green-light:  #52b788;
+    --gold:         #c9a84c;
+    --gold-light:   #e8d5a3;
+    --cream:        #faf6ee;
+    --text-dark:    #1a1a1a;
+    --text-muted:   #6b7c6e;
+    --error:        #c0392b;
+    --radius:       14px;
+  }
+
+  html, body {
+    min-height: 100%;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+  }
+
+  /* ── Top bar ── */
+  .topbar {
+    background: linear-gradient(135deg, var(--green-mid) 0%, var(--green-deep) 100%);
+    padding: 18px 20px 50px;
+    position: relative;
+  }
+  .topbar-inner {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .topbar .logo {
+    width: 40px; height: 40px;
+    background: white; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 2px var(--gold);
+    flex-shrink: 0; overflow: hidden;
+  }
+  .topbar .logo img { width: 32px; height: 32px; object-fit: contain; }
+  .topbar h1 {
+    font-family: 'Playfair Display', serif;
+    color: white; font-size: 1.1rem;
+  }
+  .topbar .subtitle {
+    color: var(--gold-light); font-size: .65rem;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .topbar .user-name {
+    margin-left: auto;
+    color: rgba(255,255,255,.7);
+    font-size: .78rem;
+  }
+
+  /* ── Stats cards (overlapping topbar) ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 14px;
+    margin-top: -36px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .stat-card {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.08);
+    animation: cardIn .4s ease both;
+  }
+  .stat-card:nth-child(2) { animation-delay: .05s; }
+  .stat-card:nth-child(3) { animation-delay: .1s; }
+  .stat-card:nth-child(4) { animation-delay: .15s; }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .stat-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 10px;
+  }
+  .stat-icon svg { width: 18px; height: 18px; }
+  .stat-icon.green  { background: rgba(82,183,136,.15); color: var(--green-mid); }
+  .stat-icon.gold   { background: rgba(201,168,76,.15); color: var(--gold); }
+  .stat-icon.blue   { background: rgba(52,73,94,.12); color: #34495e; }
+  .stat-icon.red    { background: rgba(192,57,43,.1); color: var(--error); }
+
+  .stat-value {
+    font-size: 1.5rem; font-weight: 700;
+    color: var(--text-dark); line-height: 1;
+  }
+  .stat-label {
+    font-size: .68rem; color: var(--text-muted);
+    margin-top: 4px; line-height: 1.3;
+  }
+
+  /* ── Stat full width ── */
+  .stat-full {
+    grid-column: 1 / -1;
+  }
+
+  /* ── Progress section ── */
+  .section {
+    padding: 18px 14px 0;
+  }
+  .section-title {
+    font-size: .75rem; font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .progress-card {
+    background: white;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    animation: cardIn .4s .2s ease both;
+  }
+  .progress-card:nth-child(3) { animation-delay: .25s; }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .progress-label {
+    font-size: .85rem; font-weight: 600;
+    color: var(--text-dark);
+  }
+  .progress-count {
+    display: flex; align-items: baseline; gap: 4px;
+  }
+  .progress-count .num {
+    font-size: 1.2rem; font-weight: 700;
+  }
+  .progress-count .total {
+    font-size: .78rem; color: var(--text-muted);
+  }
+
+  .progress-bar-bg {
+    width: 100%; height: 8px;
+    background: #eee8dd;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width .6s ease;
+  }
+  .progress-bar-fill.green { background: linear-gradient(90deg, var(--green-light), var(--green-mid)); }
+  .progress-bar-fill.gold  { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+
+  .progress-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+  .progress-pct {
+    font-size: .72rem; font-weight: 600;
+  }
+  .progress-pct.green { color: var(--green-mid); }
+  .progress-pct.gold  { color: var(--gold); }
+  .progress-remaining {
+    font-size: .68rem; color: var(--text-muted);
+  }
+
+  /* ── Summary banner ── */
+  .summary-banner {
+    margin: 18px 14px 24px;
+    background: linear-gradient(135deg, var(--green-deep), var(--green-mid));
+    border-radius: 16px;
+    padding: 20px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    animation: cardIn .4s .3s ease both;
+  }
+  .summary-banner::after {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 100px; height: 100px;
+    background: rgba(201,168,76,.12);
+    border-radius: 50%;
+  }
+  .summary-banner .label {
+    font-size: .7rem;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .summary-banner .value {
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .summary-banner .detail {
+    font-size: .75rem;
+    color: rgba(255,255,255,.6);
+    margin-top: 4px;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 12px 14px 24px;
+  }
+  .gold-bar {
+    width: 40px; height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 2px;
+    margin: 0 auto 8px;
+  }
+  .footer-text {
+    font-size: .65rem;
+    color: var(--text-muted);
+    letter-spacing: .5px;
+  }
+  .footer-text span { color: var(--gold); font-weight: 500; }
+</style>
+</head>
+
+<?
+  numeric nb_total_clients = countcases(LISTE_CLIENTS_CIV_LITE where EXT_GPCR_NUMBER=tonumber(MENU_ID));
+  
+  numeric nb_client_geoloc_home = countcases(LISTE_CLIENTS_CIV_LITE where (!special(EXT_HOME_LATTITUDE) and !special(EXT_HOME_LONGITUDE)) and EXT_GPCR_NUMBER=tonumber(MENU_ID));
+  numeric nb_client_geoloc_bus = countcases(LISTE_CLIENTS_CIV_LITE where (!special(EXT_BUS_LATTITUDE) and !special(EXT_BUS_LONGITUDE)) and EXT_GPCR_NUMBER=tonumber(MENU_ID));
+  
+  numeric nb_client_aucun_point = 0;
+  numeric nb_client_complet = 0;
+  numeric nb_client_partiel = 0;
+  
+  forcase LISTE_CLIENTS_CIV_LITE where EXT_GPCR_NUMBER=tonumber(MENU_ID) do
+    numeric has_home = 0;
+    numeric has_bus = 0;
+    if !special(EXT_HOME_LATTITUDE) and !special(EXT_HOME_LONGITUDE) then
+      has_home = 1;
+    endif;
+    if !special(EXT_BUS_LATTITUDE) and !special(EXT_BUS_LONGITUDE) then
+      has_bus = 1;
+    endif;
+    
+    if has_home and has_bus then
+      inc(nb_client_complet);
+    elseif has_home or has_bus then
+      inc(nb_client_partiel);
+    else
+      inc(nb_client_aucun_point);
+    endif;
+  endfor;
+  
+  numeric pct_home = 0;
+  numeric pct_bus = 0;
+  numeric pct_complet = 0;
+  if nb_total_clients > 0 then
+    pct_home = round(nb_client_geoloc_home * 100 / nb_total_clients);
+    pct_bus = round(nb_client_geoloc_bus * 100 / nb_total_clients);
+    pct_complet = round(nb_client_complet * 100 / nb_total_clients);
+  endif;
+  
+  numeric nb_restant_home = nb_total_clients - nb_client_geoloc_home;
+  numeric nb_restant_bus = nb_total_clients - nb_client_geoloc_bus;
+?>
+
+<body>
+
+<!-- ── Top bar ── -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">
+      <img src="../sources/Images/Baobab.png" alt="Baobab">
+    </div>
+    <div>
+      <h1>Tableau de bord</h1>
+      <div class="subtitle">Suivi géolocalisation</div>
+    </div>
+    <div class="user-name">~~strip(GPCR_NAME)~~</div>
+  </div>
+</div>
+
+<!-- ── Stats row ── -->
+<div class="stats-row">
+
+  <div class="stat-card">
+    <div class="stat-icon green">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div class="stat-value">~~nb_total_clients~~</div>
+    <div class="stat-label">Total clients</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon blue">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+    <div class="stat-value">~~nb_client_complet~~</div>
+    <div class="stat-label">Entièrement géolocalisés</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon gold">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <div class="stat-value">~~nb_client_partiel~~</div>
+    <div class="stat-label">Partiellement géolocalisés</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon red">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"/><line x1="4" y1="4" x2="20" y2="20" stroke-width="2.5"/></svg>
+    </div>
+    <div class="stat-value">~~nb_client_aucun_point~~</div>
+    <div class="stat-label">Aucun point GPS</div>
+  </div>
+
+</div>
+
+<!-- ── Progress section ── -->
+<div class="section">
+  <div class="section-title">Progression collecte GPS</div>
+
+  <div class="progress-card">
+    <div class="progress-header">
+      <div class="progress-label">Points Domicile</div>
+      <div class="progress-count">
+        <span class="num" style="color:var(--green-mid)">~~nb_client_geoloc_home~~</span>
+        <span class="total">/ ~~nb_total_clients~~</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill green" style="width:~~pct_home~~%"></div>
+    </div>
+    <div class="progress-footer">
+      <span class="progress-pct green">~~pct_home~~%</span>
+      <span class="progress-remaining">~~nb_restant_home~~ restant(s)</span>
+    </div>
+  </div>
+
+  <div class="progress-card">
+    <div class="progress-header">
+      <div class="progress-label">Points Business</div>
+      <div class="progress-count">
+        <span class="num" style="color:var(--gold)">~~nb_client_geoloc_bus~~</span>
+        <span class="total">/ ~~nb_total_clients~~</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill gold" style="width:~~pct_bus~~%"></div>
+    </div>
+    <div class="progress-footer">
+      <span class="progress-pct gold">~~pct_bus~~%</span>
+      <span class="progress-remaining">~~nb_restant_bus~~ restant(s)</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Summary banner ── -->
+<div class="summary-banner">
+  <div class="label">Taux de complétion global</div>
+  <div class="value">~~pct_complet~~%</div>
+  <div class="detail">~~nb_client_complet~~ clients avec domicile + business géolocalisés sur ~~nb_total_clients~~</div>
+</div>
+
+<!-- ── Footer ── -->
+<div class="footer">
+  <div class="gold-bar"></div>
+  <div class="footer-text">V1.0.2 · Powered by <span>CSPro 8.0</span> · Baobab © 2026</div>
+</div>
+
+</body>
+</html>

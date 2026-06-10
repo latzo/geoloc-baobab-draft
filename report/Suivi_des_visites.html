@@ -1,0 +1,63 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des visites</title>
+    <link rel="stylesheet" href="./css/bootstrap.min.css">
+    <link rel="stylesheet" href="./css/jquery.dataTables.min.css">
+</head>
+<body>
+    <div class="container mt-4">
+        <h1 class="text-center">Liste des visites pour chez ~~current_client_name~~ N° ~~current_client_number~~</h1>
+		<div class="text-center">
+			<button type="button" class="btn btn-primary center" onclick="javascript:CSPro.runLogicAsync('AddVisiteUnit();');">Ajouter</button>
+			<button type="button" class="btn btn-secondary center" onclick="javascript:CSPro.runLogicAsync('RestoreVisiteUnit();');">Restaurer</button>
+		</div>
+		<table id="indivTable" class="table table-striped" style="width: 100%;">
+            <thead>
+                <tr>
+                    <th scope="col" class="text-center">Numéro</th>
+                    <th scope="col" class="text-center">Date et heure</th>
+					<th scope="col" class="text-center">Commentaire 1</th>
+					<th scope="col" class="text-center">Commentaire 2</th>
+					<th scope="col" class="text-center">Modifier</th>
+					<th scope="col" class="text-center">Supprimé</th>
+				</tr>
+            </thead>
+            <tbody>
+                
+                <?
+				string quote="'";
+				numeric i=1;
+				visite_id.clear();
+				forcase DETAILS_VISITES_DICT where ID_GPCR=tonumber(MENU_ID) and CLIENT_ID=current_client_number do
+					visite_id.add(key(DETAILS_VISITES_DICT));
+					
+					if STATUT_VISITE<>0 then
+						$.write("<tr><td class='text-center'>%d</td>", NUMERO_VISITE);
+						$.write("<td class='text-center'> %s %s</td>", DATE_RENSEIGNE, HEURE_RENSEIGNE);
+						$.write("<td class='text-center'> %s</td>", COMMENTAIRE_1);
+						$.write("<td class='text-center'> %s</td>", COMMENTAIRE_2);
+						
+
+						$.write('<td><button type="button" class="btn btn-success" onclick="javascript:CSPro.runLogicAsync(%sModifyVisiteDetail(%d);%s);">Modifier</button></td>', quote, i, quote);					
+						
+						$.write('<td><button type="button" class="btn btn-danger" onclick="javascript:CSPro.runLogicAsync(%sDeleteVisiteDetail(%d);%s);">X</button></td>', quote, i, quote);
+						$.write("</tr>");
+					endif;
+
+					inc(i);
+				endfor;
+				nb_visite = i-1;
+				?>
+				
+                <!-- Ajoutez plus de lignes ici -->
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>
+
+

@@ -1,0 +1,101 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste clients</title>
+    <link rel="stylesheet" href="./css/bootstrap.min.css">
+    <link rel="stylesheet" href="./css/jquery.dataTables.min.css">
+</head>
+<body>
+    <div class="container mt-4 text-center">
+        <button class="btn btn-warning mb-4" onclick="javascript:CSPro.runLogicAsync('ShowMap();');">Show Map</button>
+        <h1 class="text-center mb-4">CLIENTS</h1>
+        
+        <!-- Dropdown Filter for Agent Recovery -->
+        <div class="mb-4" style="max-width: 500px; margin: 0 auto;">
+            <select id="agentFilter" class="form-control">
+                <option value="">Sélectionner un agent...</option>
+                <?
+                agents.clear();
+                forcase DATA_CR_CIV_DICT_V1 do
+                    string agent_id = edit("9999", GPCR_NUMBER);
+                    agents.add(agent_id);
+                    $.write("<option value='%s'>%s</option>", agent_id, GPCR_NAME);
+                endfor;
+                ?>
+            </select>
+        </div>
+        
+        <!-- Table of Clients -->
+        <table id="indivTable" class="table table-striped" style="width: 100%;">
+            <thead>
+                <tr>
+                    <th class="text-center">Name</th>
+                    <th class="text-center">Sexe</th>
+                    <th class="text-center">Profession</th>
+                    <th class="text-center">Montant à Recouvrer</th>
+                    <th class="text-center">Home</th>
+                    <th class="text-center">Business</th>
+                    <th class="text-center">Agent Recovery</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?
+                string quote = "'";
+                numeric i = 1;
+                ind_hd.clear();
+                forcase DATA_CR_CIV_DICT_V1 do
+                    string agent_id = edit("9999", GPCR_NUMBER);
+                    ind_hd.add(key(DATA_CR_CIV_DICT_V1));
+                    $.write("<tr data-agent='%s'>", agent_id);
+                    $.write("<td class='text-center'>%s %s</td>", NAME_CUSTOMER, SURNAME_CUSTOMER);
+                    $.write("<td class='text-center'>%s</td>", getvaluelabel(SEXE_CUSTOMER));
+                    $.write("<td class='text-center'>%s</td>", BUSINESS_SECTOR);
+                    $.write("<td class='text-center'>%s</td>", formatMonetary(OUTST_BALANCE_TO_BE_RECOVERY));
+                    
+                    if special(HOME_LATTITUDE) or special(HOME_LONGITUDE) then
+                        $.write("<td><div class='spinner-grow text-danger' role='status'><span class='sr-only'></span></div></td>");
+                    else 
+                        $.write("<td><div class='spinner-grow text-success' role='status'><span class='sr-only'></span></div></td>");
+                    endif;
+                    
+                    if special(BUS_LATTITUDE) or special(BUS_LONGITUDE) then
+                        $.write("<td><div class='spinner-grow text-danger' role='status'><span class='sr-only'></span></div></td>");
+                    else 
+                        $.write("<td><div class='spinner-grow text-success' role='status'><span class='sr-only'></span></div></td>");
+                    endif;
+                    
+                    $.write("<td class='text-center'>%s</td>", GPCR_NAME);
+                    $.write("</tr>");
+                    
+                    inc(i);
+                endfor;
+                ?>
+            </tbody>
+        </table>
+    </div>
+	
+	<script>
+        document.getElementById('agentFilter').addEventListener('change', function() {
+            let selectedAgent = this.value;
+            console.log("Agent sélectionné:", selectedAgent); // Debugging
+
+            let tableRows = document.querySelectorAll('#indivTable tbody tr');
+            
+            tableRows.forEach(function(row) {
+                let rowAgent = row.getAttribute('data-agent');
+                console.log("Agent dans la ligne:", rowAgent); // Debugging
+
+                if (selectedAgent === "" || rowAgent === selectedAgent) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    </script>
+    
+    
+</body>
+</html>
